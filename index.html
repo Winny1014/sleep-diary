@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>晚安日誌：睡眠、心情與小日記</title>
+<meta name="claude:search" content="一個柔和的紫色系睡眠日記小工具：睡前按一下「我要睡覺了」、起床按一下「起床了」自動記錄睡眠時數，也能補記、選心情圖標、寫小日記。每次記錄會依心情與日記內容回覆暖心的話和一句唐宋詩詞，可開啟輕柔背景音樂。資料只存在自己的瀏覽器。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500&display=swap">
+<style>
+:root{--bg1:#ece6f2;--bg2:#f6eef0;--card:rgba(255,255,255,.7);--text:#463f58;--muted:#7a7390;--accent:#a493c2;--btn:#cbbde0;--btntext:#3b3350;--soft:#efe8f6;--line:#e0d7ec;--sleep:#7d7197;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2a2638;--bg2:#332d43;--card:rgba(62,55,84,.72);--text:#efeaf7;--muted:#b3abc6;--accent:#b9a8d6;--btn:#b9a8d6;--btntext:#2a2638;--soft:#3d3753;--line:#4a4363;--sleep:#4a4166;color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#2a2638;--bg2:#332d43;--card:rgba(62,55,84,.72);--text:#efeaf7;--muted:#b3abc6;--accent:#b9a8d6;--btn:#b9a8d6;--btntext:#2a2638;--soft:#3d3753;--line:#4a4363;--sleep:#4a4166;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg1)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:linear-gradient(170deg,var(--bg1),var(--bg2));background-attachment:fixed;color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+main{max-width:620px;margin:0 auto;padding:22px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+h1{font-family:"Noto Serif TC",serif;font-size:1.6rem;margin:0;letter-spacing:.06em}
+h2{font-family:"Noto Serif TC",serif;font-size:1.1rem;margin:0 0 10px}
+section{background:var(--card);backdrop-filter:blur(8px);border-radius:26px;padding:22px;margin-bottom:16px;border:1px solid var(--line)}
+.sub{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+.hero{text-align:center;transition:background .6s}
+.hero.asleep{background:var(--sleep);color:#f3eefb}
+.hero.asleep .sub{color:#d9d0ea}
+.big{display:inline-flex;align-items:center;gap:10px;background:var(--btn);color:var(--btntext);border:0;border-radius:999px;padding:16px 38px;font:inherit;font-size:1.2rem;font-weight:500;cursor:pointer;box-shadow:0 6px 18px rgba(120,100,160,.2)}
+.big:active{transform:scale(.97)}
+button{font:inherit;color:inherit}
+.btn{background:var(--btn);color:var(--btntext);border:0;border-radius:14px;padding:9px 22px;font-weight:500;cursor:pointer}
+.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:.85rem;cursor:pointer}
+.link{background:none;border:0;color:inherit;opacity:.75;text-decoration:underline;cursor:pointer;margin-top:12px;font-size:.85rem}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.moods{display:flex;gap:6px;margin:6px 0 14px}
+.moods button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;border-radius:16px;border:1px solid transparent;background:var(--soft);cursor:pointer;font-size:.72rem;color:var(--muted)}
+.moods button[aria-pressed="true"]{border-color:var(--accent);background:var(--card);transform:translateY(-3px);color:var(--text);box-shadow:0 4px 10px rgba(120,100,160,.18)}
+.small button{padding:4px 0}
+input,textarea{font:inherit;color:var(--text);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+textarea{width:100%;resize:vertical;min-height:72px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.row label{flex:1 1 120px;display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:3px}
+.reply{display:none;background:var(--soft);color:var(--text);border-radius:18px;padding:16px 18px;margin-top:16px;text-align:left;border-left:4px solid var(--accent)}
+.reply p{margin:0 0 8px}
+.poem{font-family:"Noto Serif TC",serif;font-size:1.12rem;margin:4px 0 0!important}
+.src{color:var(--muted);font-size:.82rem}
+.gloss{font-size:.88rem}
+.chart{display:flex;align-items:flex-end;gap:6px;height:180px;overflow-x:auto;padding-top:8px}
+.bar{flex:0 0 36px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.68rem;color:var(--muted)}
+.bar i{display:block;width:100%;background:linear-gradient(var(--accent),var(--btn));border-radius:8px 8px 3px 3px}
+.insight{margin-top:12px;padding:12px 14px;background:var(--soft);border-radius:14px;font-size:.92rem}
+.log{list-style:none;margin:0;padding:0}
+.log li{padding:10px 0;border-top:1px solid var(--line);font-size:.92rem;display:flex;gap:10px;align-items:center}
+.log li:first-child{border-top:0}
+.log small{color:var(--muted)}
+.empty{color:var(--muted);font-size:.92rem}
+summary{cursor:pointer;font-family:"Noto Serif TC",serif;font-weight:500;margin-bottom:6px}
+.hint{font-size:.82rem;color:var(--muted);margin:8px 0 0}
+header{flex-wrap:wrap;gap:8px}
+body.widget .fullonly{display:none!important}
+.widgetonly{display:none}
+body.widget .widgetonly{display:inline-block}
+body.widget main{max-width:380px;padding-top:12px}
+#musicBtn{display:flex;gap:6px;align-items:center}
+#musicBtn[aria-pressed="true"]{background:var(--soft);color:var(--text)}
+</style>
+</head>
+<body>
+<main>
+<header class="fullonly"><h1>晚安日誌</h1><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost" id="widgetBtn" type="button">小工具模式</button><button class="ghost" id="musicBtn" type="button" aria-pressed="false">♪ 輕柔音樂：關</button></div></header>
+
+<section id="hero" class="hero">
+<h2 id="heroTitle"></h2>
+<p class="sub" id="heroSub"></p>
+<button id="sleepBtn" class="big" type="button"></button><br>
+<button id="cancel" class="link" type="button" hidden>按錯了，取消這次</button>
+<button id="manualLink" class="link fullonly" type="button">忘記按了？補記睡眠</button>
+<button id="openFull" class="link widgetonly" type="button">打開完整日誌</button>
+<div class="reply" id="reply1" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>今天的心情</h2>
+<div class="moods" id="moods"></div>
+<textarea id="note" class="fullonly" placeholder="今天有什麼值得記一筆的小事嗎？可以空白。"></textarea>
+<button class="btn fullonly" id="saveToday" type="button">留下今天</button>
+<div class="reply fullonly" id="reply2" aria-live="polite"></div>
+</section>
+
+<section class="fullonly">
+<h2>最近的睡眠與心情</h2>
+<div id="chartWrap"></div>
+<div class="insight" id="insight"></div>
+</section>
+
+<section class="fullonly" id="manual">
+<h2>補記以前的紀錄</h2>
+<p class="sub">忘了按「我要睡覺了」或「起床了」也沒關係，在這裡補上。</p>
+<div class="row">
+<label>日期<input type="date" id="mdate"></label>
+<label>幾點睡<input type="time" id="mbed"></label>
+<label>幾點醒<input type="time" id="mwake"></label>
+</div>
+<div class="moods small" id="mmoods"></div>
+<textarea id="mnote" placeholder="那天的小事（選填）"></textarea>
+<button class="btn" id="msave" type="button">補記</button>
+<div class="reply" id="reply3" aria-live="polite"></div>
+</section>
+
+<section class="fullonly">
+<h2>小日記</h2>
+<ul class="log" id="log"></ul>
+<p style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap">
+<button class="ghost" id="demo" type="button">載入示範資料</button>
+<button class="ghost" id="clear" type="button">清除全部資料</button>
+</p>
+<p class="hint" id="confirmMsg"></p>
+<p class="hint">資料只存在你這台裝置的瀏覽器，不會上傳。</p>
+</section>
+</main>
+<script>
+const KEY="sleepDiary2",PK="sleepPending2",$=id=>document.getElementById(id);
+const LABEL=["","很低落","有點低","平靜","不錯","很開心"];
+const MOON='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 3a9 9 0 1 0 6 15 7.5 7.5 0 0 1-6-15z" fill="currentColor"/></svg>';
+const SUN='<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let data=get(KEY,null)||get("sleepMoodDiary",[]),pending=get(PK,null),mood=0,mmood=0,pendingClear=false;
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const esc=s=>String(s).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function hours(b,w){if(!b||!w)return null;const[a,c]=b.split(":").map(Number),[d,e]=w.split(":").map(Number);let m=d*60+e-(a*60+c);if(m<=0)m+=1440;return Math.round(m/6)/10}
+
+/* 心情圖標：每個都是一個有表情的小角色 */
+function icon(m,s=44){
+ const face=(y,mouth)=>`<circle cx="19.5" cy="${y}" r="1.7" fill="#5b5368"/><circle cx="28.5" cy="${y}" r="1.7" fill="#5b5368"/><path d="${mouth}" stroke="#5b5368" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+ const B={
+ 1:`<path d="M14 32a8 8 0 0 1 1-16 10 10 0 0 1 19 3 7 7 0 0 1-1 13z" fill="#b9c2dc"/><path d="M17 37v4M25 37v5M33 37v4" stroke="#8f9cc6" stroke-width="2" stroke-linecap="round"/>`+face(25,"M21 30q3-2.5 6 0"),
+ 2:`<path d="M13 36a8 8 0 0 1 1-16 10 10 0 0 1 19 3 7 7 0 0 1-1 13z" fill="#d3c9e4"/>`+face(29,"M21 34h6"),
+ 3:`<circle cx="24" cy="25" r="16" fill="#efe4cd"/><circle cx="9" cy="9" r="1.5" fill="#cdbfe3"/><circle cx="41" cy="8" r="1.2" fill="#cdbfe3"/>`+face(25,"M20 30q4 3 8 0"),
+ 4:`<g fill="#ecc5d4"><circle cx="24" cy="14" r="7.5"/><circle cx="34.5" cy="21.6" r="7.5"/><circle cx="30.5" cy="34" r="7.5"/><circle cx="17.5" cy="34" r="7.5"/><circle cx="13.5" cy="21.6" r="7.5"/></g><circle cx="24" cy="25" r="9" fill="#fbe9c9"/>`+face(24,"M20.5 28q3.5 3.5 7 0"),
+ 5:`<polygon points="24,6 29.3,17.7 42.1,19.1 32.6,27.8 35.2,40.4 24,34 12.8,40.4 15.4,27.8 5.9,19.1 18.7,17.7" fill="#f4d3b0" stroke="#f4d3b0" stroke-width="4" stroke-linejoin="round"/>`+face(26,"M20 30q4 4.5 8 0")};
+ return `<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">${B[m]}</svg>`}
+function moodRow(el,size,cb){
+ el.innerHTML=LABEL.map((l,i)=>i?`<button type="button" data-m="${i}" aria-pressed="false" aria-label="${l}">${icon(i,size)}<span>${l}</span></button>`:"").join("");
+ el.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;press(el,cb(+b.dataset.m))}}
+function press(el,m){[...el.children].forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.m===m)))}
+
+/* 詩詞庫（皆為古典詩詞）：[句子, 出處, 白話, 關鍵字, 適合心情] */
+const POEMS=[
+["也無風雨也無晴。","蘇軾〈定風波〉","風雨和晴天都放下，心就平靜了。","雨|風|煩|焦慮|壓力","123"],
+["沉舟側畔千帆過，病樹前頭萬木春。","劉禹錫〈酬樂天揚州初逢席上見贈〉","低谷之外，新的東西正在生長。","難過|失敗|低落|挫折|吵架|哭|生病","12"],
+["山重水複疑無路，柳暗花明又一村。","陸游〈遊山西村〉","以為沒路的時候，轉個彎就有新風景。","報告|卡住|不會|瓶頸|作業|趕|困","12"],
+["長風破浪會有時，直掛雲帆濟滄海。","李白〈行路難〉","相信總有乘風破浪的那一天。","累|努力|加班|比賽|面試|讀書","123"],
+["海內存知己，天涯若比鄰。","王勃〈送杜少府之任蜀州〉","有知己在，再遠也像在身邊。","朋友|同學|室友|聊天|想念|視訊","" ],
+["慈母手中線，遊子身上衣。","孟郊〈遊子吟〉","在外的人，永遠被家人惦記著。","家|媽|爸|想家|回家","" ],
+["舉頭望明月，低頭思故鄉。","李白〈靜夜思〉","夜裡的月光，最容易想起家。","失眠|睡不著|月|想家","123"],
+["明月松間照，清泉石上流。","王維〈山居秋暝〉","安靜的夜裡，連風景都在放鬆。","散步|夜|安靜|放空|公園","345"],
+["春眠不覺曉，處處聞啼鳥。","孟浩然〈春曉〉","睡得好的早晨，連鳥聲都特別好聽。","睡飽|賴床|早起|睡得好","45"],
+["春宵一刻值千金，花有清香月有陰。","蘇軾〈春夜〉","夜晚很珍貴，值得好好休息。","熬夜|晚睡|夜","123"],
+["人生得意須盡歡，莫使金樽空對月。","李白〈將進酒〉","開心的時候，就好好享受。","聚餐|慶祝|開心|派對|生日|唱歌","45"],
+["人間有味是清歡。","蘇軾〈浣溪沙〉","平凡的小滋味，就是最好的幸福。","吃|喝|咖啡|奶茶|早餐|晚餐|甜點|火鍋|飯","345"],
+["春風得意馬蹄疾，一日看盡長安花。","孟郊〈登科後〉","好事發生時，連風都是輕快的。","考完|成績|通過|錄取|完成|畢業|交出","45"],
+["會當凌絕頂，一覽眾山小。","杜甫〈望嶽〉","一步一步，終會登上高處。","運動|跑步|爬山|健身|目標|進步","345"],
+["問渠那得清如許，為有源頭活水來。","朱熹〈觀書有感〉","常常充實自己，心就像有活水。","書|電影|看劇|學|課","345"],
+["桃花潭水深千尺，不及汪倫送我情。","李白〈贈汪倫〉","朋友的情誼，比深潭還深。","謝謝|感謝|禮物|陪|送","45"],
+["天生我材必有用，千金散盡還復來。","李白〈將進酒〉","你本身就有價值，失去的會再回來。","自卑|沒用|不夠好|孤單|比較|失落","12"],
+["好雨知時節，當春乃發生。","杜甫〈春夜喜雨〉","雨來得剛剛好，滋養萬物。","下雨|雨天|淋雨","345"],
+["采菊東籬下，悠然見南山。","陶淵明〈飲酒〉","心靜下來，隨手就看見美景。","","3"],
+["行到水窮處，坐看雲起時。","王維〈終南別業〉","走到盡頭，不妨坐下看雲，轉機會自己來。","","123"],
+["海上生明月，天涯共此時。","張九齡〈望月懷遠〉","同一輪月下，你並不孤單。","","12345"],
+["欲窮千里目，更上一層樓。","王之渙〈登鸛雀樓〉","再往前一步，視野就更開闊。","","45"]];
+const MOODMSG={
+1:["今天好像不太輕鬆。願意記下來，已經很不容易了。","辛苦了。今天不用做到最好，撐過來就是一種完成。"],
+2:["有點低落的一天也很正常，先讓自己緩一緩。","今天可能有點累，你已經做得夠多了。"],
+3:["平平淡淡的一天也算數，安穩本身就是好事。","不特別好也不特別壞，這樣的日子其實很珍貴。"],
+4:["今天聽起來還不錯，把這份好心情收好。","心情不錯呢，希望這份輕鬆多停留一會兒。"],
+5:["太好了，今天是閃閃發亮的一天！","開心的日子值得多記幾筆，之後翻到也會笑。"]};
+function pickPoem(e,extra){
+ const tag=e.hrs==null?"":e.hrs>=8?"睡飽":e.hrs<6?"熬夜":"";
+ const text=(e.note||"")+extra+tag;let best=null,bs=-1,bk=null;
+ for(const p of POEMS){let s=Math.random(),kw=null;
+  for(const k of p[3].split("|"))if(k&&text.includes(k)){s+=4;kw=kw||k}
+  if(e.mood){if(!p[4])s+=1;else if(p[4].includes(e.mood))s+=2;else s-=3}
+  if(s>bs){bs=s;best=p;bk=kw}}
+ return{p:best,kw:bk}}
+function showReply(e,lead,target,extra=""){
+ const parts=[];
+ if(lead)parts.push(lead);
+ else if(e.hrs!=null)parts.push(e.hrs<6?`昨晚睡了 ${e.hrs} 小時，今天對自己溫柔一點吧。`:e.hrs<=9?`昨晚睡了 ${e.hrs} 小時，身體有好好充電。`:`昨晚睡了 ${e.hrs} 小時，睡得很飽。`);
+ if(e.mood)parts.push(pick(MOODMSG[e.mood]));
+ if(e.note)parts.push("謝謝你記下今天的小事，它們以後會變成很好的回憶。");
+ if(!parts.length)parts.push("謝謝你來記一筆。");
+ const{p,kw}=pickPoem(e,extra);
+ const why=kw&&(e.note||"").includes(kw)?`看到你寫到「${esc(kw)}」，想送你這句：`:e.mood?"配合今天的心情，送你這句：":"今天的小語錄：";
+ const el=$(target);
+ el.innerHTML=parts.map(t=>`<p>${esc(t)}</p>`).join("")+`<p class="src">${why}</p><p class="poem">${p[0]}</p><p class="src">${p[1]}</p><p class="gloss">${p[2]}</p>`;
+ el.style.display="block";el.scrollIntoView({behavior:"smooth",block:"nearest"})}
+
+function upsert(date){let e=data.find(x=>x.date===date);if(!e){e={date,hrs:null,mood:null,note:""};data.push(e);data.sort((a,b)=>a.date.localeCompare(b.date))}return e}
+function renderHero(){
+ const h=$("hero");
+ if(pending){h.classList.add("asleep");$("heroTitle").textContent="晚安，好夢";$("heroSub").textContent=`你從 ${hm(new Date(pending.start))} 開始休息`;$("sleepBtn").innerHTML=SUN+"起床了";$("cancel").hidden=false}
+ else{h.classList.remove("asleep");$("heroTitle").textContent="今天過得好嗎？";
+  const l=[...data].reverse().find(e=>e.hrs!=null);
+  $("heroSub").textContent=l?`最近一次：${l.date.slice(5)} 睡了 ${l.hrs} 小時`:"睡前點一下，隔天起床再點一下，就記好了。";
+  $("sleepBtn").innerHTML=MOON+"我要睡覺了";$("cancel").hidden=true}}
+$("sleepBtn").onclick=()=>{
+ if(!pending){pending={start:Date.now()};put(PK,pending);renderHero();
+  showReply({mood:0,note:"",hrs:null},"晚安，今天辛苦了。好好休息，明天見。","reply1","夜")}
+ else{const now=new Date(),st=new Date(pending.start),hrs=Math.round((now-st)/36e4)/10;
+  const e=upsert(ymd(now));Object.assign(e,{hrs,bed:hm(st),wake:hm(now)});
+  pending=null;put(PK,null);put(KEY,data);
+  const odd=hrs>16||hrs<1?"（時間看起來怪怪的，可以到下方「補記」修改。）":"";
+  renderHero();render();
+  showReply(e,`早安！你從 ${hm(st)} 睡到 ${hm(now)}，睡了 ${hrs} 小時。${odd}`,"reply1")}};
+$("cancel").onclick=()=>{pending=null;put(PK,null);$("reply1").style.display="none";renderHero()};
+
+moodRow($("moods"),42,m=>{mood=mood===m?0:m;if(mood&&document.body.classList.contains("widget")){const e=upsert(ymd(new Date()));e.mood=mood;put(KEY,data);render();showReply(e,"","reply1")}return mood});
+moodRow($("mmoods"),32,m=>mmood=mmood===m?0:m);
+$("saveToday").onclick=()=>{
+ const note=$("note").value.trim();
+ if(!mood&&!note){const r=$("reply2");r.innerHTML="<p>選一個心情或寫一句話，再按「留下今天」。</p>";r.style.display="block";return}
+ const e=upsert(ymd(new Date()));if(mood)e.mood=mood;if(note)e.note=note;
+ put(KEY,data);render();showReply(e,"","reply2")};
+$("msave").onclick=()=>{
+ const date=$("mdate").value||ymd(new Date()),bed=$("mbed").value,wake=$("mwake").value,note=$("mnote").value.trim(),hrs=hours(bed,wake);
+ if(hrs==null&&!mmood&&!note){const r=$("reply3");r.innerHTML="<p>至少填睡眠時間、心情或日記其中一項。</p>";r.style.display="block";return}
+ const e=upsert(date);if(hrs!=null)Object.assign(e,{hrs,bed,wake});if(mmood)e.mood=mmood;if(note)e.note=note;
+ put(KEY,data);render();showReply(e,`已補記 ${date.slice(5)} 的紀錄。`,"reply3")};
+
+function render(){
+ const rec=data.filter(e=>e.hrs!=null).slice(-14);
+ if(!rec.length)$("chartWrap").innerHTML='<p class="empty">還沒有睡眠紀錄。按一下「我要睡覺了」，或載入示範資料看看圖表。</p>';
+ else{const max=Math.max(10,...rec.map(e=>e.hrs));
+  $("chartWrap").innerHTML='<div class="chart">'+rec.map(e=>`<div class="bar" title="${e.date}：${e.hrs} 小時">${e.mood?icon(e.mood,26):""}<i style="height:${e.hrs/max*72}%"></i><span>${e.hrs}</span><span>${e.date.slice(5)}</span></div>`).join("")+"</div>"}
+ const both=data.filter(e=>e.hrs!=null&&e.mood),good=both.filter(e=>e.hrs>=7),short=both.filter(e=>e.hrs<7);
+ const avg=a=>(a.reduce((s,e)=>s+e.mood,0)/a.length).toFixed(1);
+ let t="再記幾天，這裡會告訴你睡眠和心情有沒有關係（需要至少 4 天同時有睡眠與心情）。";
+ if(both.length>=4&&good.length&&short.length){const g=avg(good),s=avg(short),d=g-s;
+  t=`睡滿 7 小時的日子，平均心情 ${g} 分；不足 7 小時的日子是 ${s} 分。`+(d>=0.5?"睡得多的日子，心情看起來比較好。":d<=-0.5?"在你的紀錄裡，睡得少的日子心情反而沒有比較差。":"目前看不出明顯差別。")+"（這只是你自己的小樣本，不是醫學結論。）"}
+ $("insight").textContent=t;
+ const L=data.slice().reverse().slice(0,10);
+ $("log").innerHTML=L.length?L.map(e=>`<li>${e.mood?icon(e.mood,30):""}<div><small>${e.date}${e.hrs!=null?"．睡 "+e.hrs+" 小時":""}</small><br>${e.note?esc(e.note):'<small>沒有寫日記，也沒關係。</small>'}</div></li>`).join(""):'<li class="empty">還沒有紀錄。</li>'}
+
+$("demo").onclick=()=>{
+ const S=[[7.5,4,"和朋友吃了好吃的晚餐"],[5.5,2,"趕報告，有點累"],[6,3,""],[7,4,"去公園散步"],[8,5,"考完試了"],[6.5,3,""],[5,2,"下雨，有點低落"],[8,5,"看了一部好電影"],[7.8,4,""],[6,3,""],[5.2,2,"熬夜寫作業"],[8.2,5,"早起喝了咖啡"],[7.2,4,""],[7.6,4,"跟室友聊天"]];
+ data=S.map((s,i)=>{const d=new Date();d.setDate(d.getDate()-(13-i));return{date:ymd(d),hrs:s[0],mood:s[1],note:s[2]}});
+ put(KEY,data);render();renderHero()};
+$("clear").onclick=()=>{
+ if(!pendingClear){pendingClear=true;$("confirmMsg").textContent="再按一次「清除全部資料」就會刪除所有紀錄。";return}
+ pendingClear=false;$("confirmMsg").textContent="";data=[];pending=null;put(KEY,data);put(PK,null);["reply1","reply2","reply3"].forEach(i=>$(i).style.display="none");render();renderHero()};
+
+/* 輕柔背景音樂：用瀏覽器合成，不需外部檔案 */
+let ac,bus,master,on=false,tmr,stopT,nc=0,nm=0,ci=0;
+const SC=[261.63,293.66,329.63,392,440],CH=[[196,261.63,329.63,392],[220,261.63,329.63,440],[174.61,261.63,349.23,440],[196,246.94,293.66,392]];
+function initAudio(){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;bus=ac.createGain();
+ const d=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter();d.delayTime.value=.32;fb.gain.value=.15;lp.type="lowpass";lp.frequency.value=1000;
+ d.connect(fb);fb.connect(d);bus.connect(master);bus.connect(d);d.connect(lp);lp.connect(master);master.connect(ac.destination)}
+function note(f,t,dur,v){const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+1.5);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.1)}
+function tick(){const t=ac.currentTime;
+ while(nc<t+3){CH[ci++%4].forEach((f,i)=>note(f,nc+i*.5,10,.03));nc+=7}
+ while(nm<t+3){note(pick(SC),nm,4,.03);nm+=3.5+Math.random()*4}}
+$("musicBtn").onclick=()=>{
+ try{if(!ac)initAudio();
+  if(!on){clearTimeout(stopT);ac.resume();nc=nm=ac.currentTime+.2;clearInterval(tmr);tmr=setInterval(tick,700);tick();master.gain.setTargetAtTime(.7,ac.currentTime,1.5)}
+  else{master.gain.setTargetAtTime(0,ac.currentTime,.6);stopT=setTimeout(()=>{clearInterval(tmr);ac.suspend()},1800)}
+  on=!on;$("musicBtn").setAttribute("aria-pressed",String(on));$("musicBtn").textContent="♪ 輕柔音樂："+(on?"開":"關")}catch(e){$("musicBtn").textContent="這個瀏覽器不支援音樂"}};
+
+$("mdate").value=ymd(new Date());
+const td=data.find(e=>e.date===ymd(new Date()));
+if(td){if(td.mood){mood=td.mood;press($("moods"),mood)}if(td.note)$("note").value=td.note}
+renderHero();render();
+function applyMode(){const w=location.hash==="#widget";document.body.classList.toggle("widget",w);document.title=w?"晚安小工具":"晚安日誌：睡眠、心情與小日記"}
+addEventListener("hashchange",applyMode);applyMode();
+$("widgetBtn").onclick=()=>{location.hash="widget"};
+$("openFull").onclick=()=>{location.hash=""};
+$("manualLink").onclick=()=>{$("manual").scrollIntoView({behavior:"smooth"})};
+</script>
+</body>
+</html>
